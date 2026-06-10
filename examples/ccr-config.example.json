@@ -1,0 +1,38 @@
+{
+  "Providers": [
+    {
+      "name": "mimo",
+      "api_base_url": "https://token-plan-cn.xiaomimimo.com/v1/chat/completions",
+      "api_key": "$MIMO_API_KEY",
+      "models": [
+        "mimo-v2.5-pro",
+        "mimo-v2.5",
+        "mimo-v2-pro"
+      ],
+      "transformer": {
+        "use": [
+          "OpenAI"
+        ],
+        "mimo-v2.5-pro": {
+          "use": [
+            "mimo-vlm"
+          ]
+        }
+      }
+    }
+  ],
+  "Router": {
+    "default": "mimo,mimo-v2.5-pro"
+  },
+  "transformers": [
+    {
+      "path": "~/.claude-code-router/plugins/mimo-vlm-transformer.js",
+      "options": {
+        "vlm_api_base": "https://token-plan-cn.xiaomimimo.com/v1",
+        "vlm_api_key": "$MIMO_API_KEY",
+        "vlm_model": "mimo-v2.5",
+        "prompt": "Please describe this image in detail for a downstream text-only model."
+      }
+    }
+  ]
+}
