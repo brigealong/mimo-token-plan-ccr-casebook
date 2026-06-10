@@ -55,6 +55,15 @@ If you only need the shortest version:
 6. [docs/06-verification.md](docs/06-verification.md)
 7. [docs/07-known-pitfalls.md](docs/07-known-pitfalls.md)
 
+## Examples
+
+Structural references, not machine-specific copies:
+
+- [examples/ccr-config.example.json](examples/ccr-config.example.json) — CCR provider + transformer config
+- [examples/claude-settings.example.json](examples/claude-settings.example.json) — Claude-side entry settings
+- [examples/ccswitch-provider.example.md](examples/ccswitch-provider.example.md) — ccswitch provider entry
+- [examples/mimo-vlm-transformer.example.js](examples/mimo-vlm-transformer.example.js) — image-rewrite transformer skeleton (incl. the `$ENV` key-resolution fix)
+
 ## Scope note
 
 This repo only covers the MiMo-specific path we actually debugged:

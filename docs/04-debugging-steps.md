@@ -40,7 +40,19 @@ Why it mattered:
 
 ## Step 4: Stop treating the Anthropic route as the only correct upstream
 
-The turning point was realizing the CCR provider path behaves more like a final request target than a neutral protocol base in this flow.
+The turning point was understanding what a transformer actually does, from first principles.
+
+A CCR transformer's only job is **protocol conversion**: it takes the
+Anthropic-shaped request coming from Claude Code and reshapes it into whatever
+the upstream expects, then reshapes the response back.
+
+So the protocol you point CCR at is not "whatever the provider offers" — it is
+"the shape your transformer chain is built to convert *into*". If you point CCR
+at MiMo's **Anthropic** route while also running an Anthropic-oriented
+transformer path, you are converting Anthropic into Anthropic: a redundant /
+mismatched conversion. The request goes out, MiMo answers correctly, but the
+response comes back through a compatibility path that does not match what was
+sent.
 
 In practice, the failing setup caused:
 
@@ -48,7 +60,13 @@ In practice, the failing setup caused:
 - CCR's transformer chain to process that response in the wrong compatibility path
 - a local `500 provider_error`
 
-That is why this case could fail even though the upstream looked healthy.
+That is why this case could fail even though the upstream looked healthy. The
+upstream was never the problem — the **conversion direction** was.
+
+Generalization: when picking a CCR upstream protocol, do not ask "which routes
+does this provider expose?". Ask "which protocol does my transformer chain
+convert into?", then choose the provider route that matches *that*. For MiMo in
+this flow, that route was the OpenAI-compatible one.
 
 ## Step 5: Switch the CCR main provider to the MiMo OpenAI-compatible endpoint
 
@@ -66,12 +84,19 @@ After that, local text requests through CCR returned `200`.
 
 The custom plugin originally read `vlm_api_key` too literally.
 
-If the option value remained a string like `$MIMO_API_KEY`, the plugin could fail to use the real runtime key.
+If the option value remained a string like `$MIMO_API_KEY`, the plugin sent the
+literal text `$MIMO_API_KEY` as the bearer token instead of the real key, so the
+VLM call failed auth even though the config "looked" correct.
 
 The working adjustment was:
 
 - resolve `$ENV_NAME` style values at runtime
 - use the environment variable value instead of the raw string
+
+Concretely, this is the `resolveOption` helper in
+[examples/mimo-vlm-transformer.example.js](../examples/mimo-vlm-transformer.example.js):
+any option value in `$NAME` form is replaced by `process.env.NAME` before use,
+and a missing env var fails loud instead of silently sending a bad key.
 
 This solved a separate but real failure source in the image-rewrite path.
 

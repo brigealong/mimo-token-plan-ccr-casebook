@@ -12,11 +12,17 @@ curl -s http://127.0.0.1:3456/health
 
 Expected:
 
-- JSON response with a healthy status indicator
+- HTTP `200` with a JSON body whose status field is healthy, e.g. `{"status":"ok"}`
+  (the exact field shape depends on your CCR version; the point is a `200` plus a
+  non-error status, not a connection refused)
 
 ## 2. Local text request through CCR
 
 Send a text-only request to the local CCR messages endpoint.
+
+CCR validates the entry credential against `ANTHROPIC_AUTH_TOKEN` from your
+Claude-side settings. Use that same token here — the `x-api-key: local-test`
+below is only a placeholder. If you get `401`, the value is wrong, not the route.
 
 Example:
 
